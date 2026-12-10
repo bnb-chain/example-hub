@@ -1,0 +1,33 @@
+{
+  "name": "oursmeme-pyth-perp-agent",
+  "version": "0.1.0",
+  "description": "Non-custodial AI agent and market-making starter for Pyth-powered perpetual markets on BNB Chain (0.02% OI-balancing fee, SubaccountRouter delegated execution)",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dry-run": "node --experimental-strip-types src/index.ts",
+    "build": "tsc"
+  },
+  "keywords": [
+    "bnb-chain",
+    "bsc",
+    "perpetuals",
+    "pyth",
+    "ai-agent",
+    "mcp",
+    "defi",
+    "viem"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "viem": "^2.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.14",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}
