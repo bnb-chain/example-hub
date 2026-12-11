@@ -160,5 +160,24 @@
     "guide": "https://github.com/bnb-chain/example-hub/tree/main/typescript/4everland-hosting-mcp",
     "otherLink": "",
     "imgUrl": "https://cms-static.bnbchain.org/dcms/static/303d0c6a-af8f-4098-a2d0-a5b96ef964ba.png"
+  },
+  {
+    "caseTitle": "OursMeme Pyth Perpetuals AI Agent Starter (TypeScript)",
+    "caseDesc": "Non-custodial TypeScript starter for AI agents and market makers on BNB Chain to query 11 Pyth-powered perpetual feeds, evaluate 0.02% OI-balancing skew fees, and build unsigned EVM transactions with SubaccountRouter delegation.",
+    "tags": [
+      "BSC",
+      "AI",
+      "DeFi",
+      "Perpetuals",
+      "Pyth",
+      "MCP",
+      "TypeScript"
+    ],
+    "github": "https://github.com/bnb-chain/example-hub/tree/main/typescript/oursmeme-pyth-perp-agent",
+    "replit": "",
+    "video": {},
+    "guide": "https://github.com/bnb-chain/example-hub/tree/main/typescript/oursmeme-pyth-perp-agent",
+    "otherLink": "https://ours.meme",
+    "imgUrl": "https://cms-static.bnbchain.org/dcms/static/303d0c6a-af8f-4098-a2d0-a5b96ef964ba.png"
   }
 ]
