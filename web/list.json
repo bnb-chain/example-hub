@@ -63,7 +63,7 @@
   },
   {
     "caseTitle": "Telegram Token Launch & Faucet Demo (Go + BNB Testnet)",
-    "caseDesc": "A Go-powered backend with a Telegram bot that allows users to deploy their own BEP-20 tokens, send them via faucet, and check balances\u2014all using a factory smart contract on the BNB Chain Testnet.",
+    "caseDesc": "A Go-powered backend with a Telegram bot that allows users to deploy their own BEP-20 tokens, send them via faucet, and check balances—all using a factory smart contract on the BNB Chain Testnet.",
     "tags": [
       "BSC",
       "BNB Chain",
@@ -82,7 +82,7 @@
   },
   {
     "caseTitle": "BNBChain MCP - AI-Powered Blockchain Assistant",
-    "caseDesc": "A ready-to-use template that combines BNB Chain\u2019s MCP with Claude AI, enabling natural language interaction with BNB Smart Chain and Greenfield.",
+    "caseDesc": "A ready-to-use template that combines BNB Chain’s MCP with Claude AI, enabling natural language interaction with BNB Smart Chain and Greenfield.",
     "tags": [
       "BSC",
       "Greenfield",
@@ -98,7 +98,7 @@
     "imgUrl": "https://cms-static.bnbchain.org/dcms/static/91af5e6c-4ad5-42e2-92fb-4d29920d2963.png"
   },
   {
-    "caseTitle": "Chainsub \u2013 Minimal Smart Contract Event Listener (CLI & Go Package)",
+    "caseTitle": "Chainsub – Minimal Smart Contract Event Listener (CLI & Go Package)",
     "caseDesc": "Chainsub is a lightweight and easy-to-use CLI and Go library designed to subscribe and monitor smart contract events on any EVM-compatible blockchain such as BNB Chain, Ethereum, Polygon, Avalanche, and more.",
     "tags": [
       "BSC",

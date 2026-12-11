@@ -44,12 +44,18 @@ Customize the target Pyth asset, collateral, or delegated `SubaccountRouter` age
 UNDERLYING=XAU COLLATERAL_USDC=100 LEVERAGE=5 ACCOUNT_ADDRESS=0xYourWallet npm start
 ```
 
-## Signing Transactions with `viem`
+## Signing Transactions with `viem` (Strict Pre-Sign Verification)
 
-When broadcasting returned `steps` with `viem`, respect `maxGasPriceWei` when present so keeper execution price ceilings are satisfied:
+Never blindly sign or broadcast transactions returned by any remote API. Before calling `walletClient.sendTransaction`, always verify:
+
+1. **Chain ID** matches the wallet chain (`97` for BSC Testnet).
+2. **Signer / `from`** matches your intended wallet or delegated `SubaccountRouter` key.
+3. **Target contract (`to`)** and **4-byte function selector (`data.slice(0, 10)`)** belong to an explicit local allowlist of audited OursMeme contracts and expected methods (e.g., ERC-20 `approve` `0x095ea7b3` or the protocol router/multicall methods).
+4. **Native `value` and gas price (`maxGasPriceWei`)** stay within strict local caps.
+5. **Decoded calldata parameters** match the user's intended market, collateral, and direction, with explicit approval before signing any unrecognized step.
 
 ```typescript
-import { createWalletClient, http } from 'viem';
+import { createWalletClient, decodeFunctionData, getAddress, http, parseEther, parseGwei } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { bscTestnet } from 'viem/chains';
 
@@ -60,12 +66,58 @@ const walletClient = createWalletClient({
   transport: http(),
 });
 
+// Pin verified protocol contract addresses (from on-chain deployment docs / get_market)
+// and permitted 4-byte function selectors for this workflow.
+const ALLOWED_CONTRACTS = new Set(
+  (process.env.ALLOWED_PROTOCOL_CONTRACTS ?? '')
+    .split(',')
+    .filter(Boolean)
+    .map((addr) => getAddress(addr)),
+);
+const ALLOWED_SELECTORS = new Set([
+  '0x095ea7b3', // ERC20 approve(address,uint256)
+  // Add the exact verified router / subaccount selector(s) inspected from dry-run output
+]);
+const MAX_EXECUTION_FEE_WEI = parseEther('0.01');
+const MAX_GAS_PRICE_WEI = parseGwei('20');
+
 for (const step of txPlan.steps) {
+  // 1. Verify chainId & expected signer
+  if (step.chainId !== bscTestnet.id) {
+    throw new Error(`Refusing step ${step.step}: unexpected chainId ${step.chainId}`);
+  }
+  if (getAddress(step.from) !== getAddress(account.address)) {
+    throw new Error(`Refusing step ${step.step}: signer mismatch (${step.from})`);
+  }
+
+  // 2. Enforce contract address & function selector allowlists
+  const target = getAddress(step.to);
+  const selector = step.data.slice(0, 10).toLowerCase();
+  if (!ALLOWED_CONTRACTS.has(target)) {
+    throw new Error(`Refusing step ${step.step}: unapproved contract ${target}`);
+  }
+  if (!ALLOWED_SELECTORS.has(selector)) {
+    throw new Error(`Refusing step ${step.step}: unapproved selector ${selector}`);
+  }
+
+  // 3. Enforce strict native value and gas price limits
+  const nativeValue = BigInt(step.value);
+  if (nativeValue > MAX_EXECUTION_FEE_WEI) {
+    throw new Error(`Refusing step ${step.step}: value ${nativeValue} exceeds local cap`);
+  }
+  const gasPrice = step.maxGasPriceWei ? BigInt(step.maxGasPriceWei) : undefined;
+  if (gasPrice !== undefined && gasPrice > MAX_GAS_PRICE_WEI) {
+    throw new Error(`Refusing step ${step.step}: gasPrice ${gasPrice} exceeds local cap`);
+  }
+
+  // 4. Decode calldata (using your pinned ABI) and require explicit confirmation before broadcasting
+  console.log('Verified step:', { step: step.step, target, selector, nativeValue: nativeValue.toString(), gasPrice: gasPrice?.toString() });
+
   const hash = await walletClient.sendTransaction({
-    to: step.to,
+    to: target,
     data: step.data,
-    value: BigInt(step.value),
-    ...(step.maxGasPriceWei ? { gasPrice: BigInt(step.maxGasPriceWei) } : {}),
+    value: nativeValue,
+    ...(gasPrice !== undefined ? { gasPrice } : {}),
   });
   console.log(`Broadcast step ${step.step}: ${hash}`);
 }
